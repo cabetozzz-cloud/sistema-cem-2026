@@ -1,0 +1,1923 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Sistema de Gestión Académica - Escuela Superior de Guerra (FIREBASE)</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-database.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            font-family: 'Segoe UI', 'Trebuchet MS', sans-serif;
+            overflow: hidden;
+        }
+
+        #app {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: auto;
+        }
+
+        /* CONFIGURACIÓN INICIAL FIREBASE */
+        .firebase-config-container {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0a1628 0%, #1a2a4a 50%, #0f1f35 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .firebase-config-box {
+            background: white;
+            border-radius: 15px;
+            padding: 50px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            width: 100%;
+            max-width: 650px;
+            border-top: 4px solid #dc143c;
+        }
+
+        .firebase-config-box h1 {
+            color: #0a1628;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .firebase-config-box p {
+            color: #666;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .firebase-config-box .form-group {
+            margin-bottom: 20px;
+        }
+
+        .firebase-config-box label {
+            display: block;
+            color: #0a1628;
+            font-weight: bold;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .firebase-config-box input,
+        .firebase-config-box textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 13px;
+            font-family: 'Courier New', monospace;
+            transition: all 0.3s;
+        }
+
+        .firebase-config-box textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        .firebase-config-box input:focus,
+        .firebase-config-box textarea:focus {
+            outline: none;
+            border-color: #dc143c;
+            box-shadow: 0 0 0 3px rgba(220, 20, 60, 0.1);
+        }
+
+        .firebase-config-instructions {
+            background: #f0f8ff;
+            border-left: 4px solid #4a7ba7;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            font-size: 13px;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .firebase-config-instructions strong {
+            color: #0a1628;
+        }
+
+        .firebase-config-instructions ol {
+            margin-left: 20px;
+            margin-top: 10px;
+        }
+
+        .firebase-config-instructions li {
+            margin-bottom: 8px;
+        }
+
+        .firebase-config-button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #dc143c 0%, #8b0000 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .firebase-config-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(220, 20, 60, 0.3);
+        }
+
+        .firebase-config-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .firebase-status {
+            text-align: center;
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 13px;
+        }
+
+        .firebase-status.loading {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .firebase-status.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .firebase-status.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        /* PANTALLA PRINCIPAL DE BIENVENIDA */
+        .welcome-container {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0a1628 0%, #1a2a4a 50%, #0f1f35 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .welcome-container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(255, 215, 0, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .welcome-content {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            max-width: 900px;
+            width: 100%;
+        }
+
+        .welcome-header {
+            margin-bottom: 50px;
+        }
+
+        .welcome-header h1 {
+            font-size: clamp(28px, 6vw, 48px);
+            color: #ffd700;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.5);
+            margin-bottom: 10px;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        .welcome-header p {
+            font-size: clamp(14px, 2.5vw, 18px);
+            color: #e0e0e0;
+            margin-bottom: 5px;
+            text-shadow: 1px 1px 4px rgba(0,0,0,0.5);
+        }
+
+        .firebase-badge {
+            display: inline-block;
+            background: #4a7ba7;
+            color: #e0e0e0;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-top: 10px;
+            border: 2px solid #ffd700;
+        }
+
+        .role-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .role-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 40px 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 3px solid transparent;
+        }
+
+        .role-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .role-card.estudiante {
+            border-color: #4a7ba7;
+        }
+
+        .role-card.estudiante:hover {
+            background: linear-gradient(135deg, #4a7ba7 0%, #2c5282 100%);
+            color: white;
+        }
+
+        .role-card.estudiante:hover .role-icon {
+            color: #ffd700;
+        }
+
+        .role-card.estudiante:hover .role-title,
+        .role-card.estudiante:hover .role-description {
+            color: white;
+        }
+
+        .role-card.admin {
+            border-color: #dc143c;
+        }
+
+        .role-card.admin:hover {
+            background: linear-gradient(135deg, #dc143c 0%, #8b0000 100%);
+            color: white;
+        }
+
+        .role-card.admin:hover .role-icon {
+            color: #ffd700;
+        }
+
+        .role-card.admin:hover .role-title,
+        .role-card.admin:hover .role-description {
+            color: white;
+        }
+
+        .role-icon {
+            font-size: 60px;
+            margin-bottom: 15px;
+            transition: color 0.3s;
+        }
+
+        .role-title {
+            font-size: clamp(18px, 4vw, 24px);
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #0a1628;
+            transition: color 0.3s;
+        }
+
+        .role-description {
+            font-size: clamp(12px, 2vw, 14px);
+            color: #555;
+            line-height: 1.6;
+            transition: color 0.3s;
+        }
+
+        /* PANTALLA DE INGRESO */
+        .login-container {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0a1628 0%, #1a2a4a 50%, #0f1f35 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(255, 215, 0, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .login-box {
+            background: white;
+            border-radius: 15px;
+            padding: 50px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            width: 100%;
+            max-width: 550px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 40px;
+            border-bottom: 3px solid #dc143c;
+            padding-bottom: 20px;
+        }
+
+        .login-header h2 {
+            font-size: clamp(22px, 4vw, 28px);
+            color: #0a1628;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .login-header p {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #0a1628;
+            font-weight: bold;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #dc143c;
+            box-shadow: 0 0 0 3px rgba(220, 20, 60, 0.1);
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #dc143c 0%, #8b0000 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: clamp(14px, 2vw, 16px);
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 12px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(220, 20, 60, 0.3);
+        }
+
+        .btn-secondary {
+            width: 100%;
+            padding: 12px;
+            background: #ccc;
+            color: #333;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-secondary:hover {
+            background: #aaa;
+        }
+
+        /* DASHBOARD */
+        .container {
+            width: 100%;
+            max-width: 100%;
+            padding: 20px;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #0a1628 0%, #1a2a4a 100%);
+            color: white;
+            padding: clamp(15px, 3vw, 20px);
+            border-radius: 15px;
+            margin-bottom: clamp(15px, 3vw, 30px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .header h1 {
+            color: #ffd700;
+            font-size: clamp(18px, 5vw, 24px);
+        }
+
+        .header-info p {
+            color: #e0e0e0;
+            margin: 3px 0;
+            font-size: clamp(12px, 2vw, 14px);
+        }
+
+        .header-info .student-name {
+            font-weight: bold;
+            color: #ffd700;
+        }
+
+        .header-info .firebase-indicator {
+            background: #28a745;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: clamp(10px, 2vw, 12px);
+            display: inline-block;
+            margin-top: 5px;
+            font-weight: bold;
+        }
+
+        .header-info .admin-badge {
+            background: #dc143c;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: clamp(10px, 2vw, 12px);
+            display: inline-block;
+            margin-top: 5px;
+        }
+
+        .logout-btn {
+            background: #dc143c;
+            color: white;
+            border: none;
+            padding: clamp(8px, 2vw, 10px) clamp(12px, 3vw, 20px);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            margin-top: 8px;
+            font-size: clamp(11px, 2vw, 13px);
+        }
+
+        .logout-btn:hover {
+            background: #8b0000;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: clamp(12px, 3vw, 20px);
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: white;
+            border: 2px solid #ddd;
+            padding: clamp(8px, 2vw, 12px) clamp(12px, 3vw, 24px);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            color: #666;
+            transition: all 0.3s;
+            font-size: clamp(12px, 2vw, 14px);
+            white-space: nowrap;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #dc143c 0%, #8b0000 100%);
+            color: white;
+            border-color: transparent;
+        }
+
+        .content {
+            background: white;
+            padding: clamp(15px, 3vw, 30px);
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            display: none;
+            overflow-y: auto;
+            max-height: calc(100vh - 300px);
+        }
+
+        .content.active {
+            display: block;
+        }
+
+        .content h2 {
+            color: #0a1628;
+            margin-bottom: clamp(12px, 3vw, 20px);
+            font-size: clamp(18px, 4vw, 22px);
+            border-bottom: 3px solid #dc143c;
+            padding-bottom: 10px;
+        }
+
+        .admin-section {
+            margin-bottom: clamp(15px, 3vw, 30px);
+            padding: clamp(12px, 2vw, 20px);
+            background: linear-gradient(135deg, #f5f5f5 0%, #f0f0f0 100%);
+            border-radius: 10px;
+            border-left: 4px solid #dc143c;
+        }
+
+        .admin-section h3 {
+            color: #0a1628;
+            margin-bottom: 12px;
+            font-size: clamp(14px, 3vw, 16px);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .modulo-card {
+            background: #f8f9fa;
+            padding: clamp(12px, 2vw, 20px);
+            border-radius: 10px;
+            margin-bottom: clamp(12px, 3vw, 20px);
+            border-left: 4px solid #dc143c;
+        }
+
+        .modulo-card h3 {
+            color: #0a1628;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: clamp(14px, 3vw, 16px);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .materias-list {
+            list-style: none;
+        }
+
+        .materia-item {
+            background: white;
+            padding: clamp(10px, 2vw, 15px);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            border-left: 3px solid #4a7ba7;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .materia-info h4 {
+            color: #0a1628;
+            margin-bottom: 4px;
+            font-size: clamp(12px, 3vw, 14px);
+        }
+
+        .materia-info p {
+            color: #666;
+            font-size: clamp(11px, 2vw, 12px);
+            margin: 2px 0;
+        }
+
+        .materia-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: clamp(10px, 2vw, 11px);
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-edit {
+            background: #4a7ba7;
+            color: white;
+        }
+
+        .btn-edit:hover {
+            background: #2c5282;
+        }
+
+        .btn-delete {
+            background: #dc143c;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: #8b0000;
+        }
+
+        /* ESTUDIANTE - NOTAS */
+        .notas-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(500px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .nota-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            border-left: 4px solid #gray;
+        }
+
+        .nota-card.rojo {
+            border-left-color: #dc143c;
+        }
+
+        .nota-card.amarillo {
+            border-left-color: #ffc107;
+        }
+
+        .nota-card.verde {
+            border-left-color: #28a745;
+        }
+
+        .nota-header {
+            background: #f8f9fa;
+            padding: 12px 15px;
+            border-bottom: 2px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nota-header h4 {
+            color: #0a1628;
+            font-size: clamp(14px, 3vw, 16px);
+            margin: 0;
+        }
+
+        .estatus-badge {
+            background: #e0e0e0;
+            color: #333;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .nota-fechas {
+            padding: 10px 15px;
+            background: #f0f8ff;
+            font-size: 12px;
+            color: #666;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .nota-body {
+            padding: 15px;
+        }
+
+        .evaluaciones-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+            gap: 10px;
+            margin-bottom: 15px;
+            align-items: start;
+        }
+
+        .evaluacion-item {
+            text-align: center;
+        }
+
+        .evaluacion-label {
+            font-size: 11px;
+            color: #666;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .evaluacion-input {
+            width: 100%;
+            padding: 8px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            text-align: center;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .evaluacion-input:focus {
+            outline: none;
+            border-color: #dc143c;
+            box-shadow: 0 0 0 2px rgba(220, 20, 60, 0.1);
+        }
+
+        .evaluacion-porcentaje {
+            font-size: 10px;
+            color: #999;
+            margin-top: 3px;
+        }
+
+        .nota-final-container {
+            background: linear-gradient(135deg, #e8f4f8 0%, #f0e8f8 100%);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #dc143c;
+            text-align: center;
+        }
+
+        .nota-final-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .nota-final-valor {
+            font-size: 32px;
+            font-weight: bold;
+            color: #dc143c;
+        }
+
+        .semaforo-indicator {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            margin-left: 10px;
+        }
+
+        .semaforo-rojo {
+            background-color: #dc143c;
+        }
+
+        .semaforo-amarillo {
+            background-color: #ffc107;
+        }
+
+        .semaforo-verde {
+            background-color: #28a745;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(clamp(150px, 30vw, 250px), 1fr));
+            gap: clamp(12px, 3vw, 20px);
+            margin-bottom: clamp(15px, 3vw, 30px);
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #dc143c 0%, #8b0000 100%);
+            color: white;
+            padding: clamp(12px, 2vw, 20px);
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(220, 20, 60, 0.2);
+        }
+
+        .stat-card h3 {
+            font-size: clamp(11px, 2vw, 12px);
+            margin-bottom: 8px;
+            opacity: 0.9;
+        }
+
+        .stat-card .value {
+            font-size: clamp(20px, 5vw, 32px);
+            font-weight: bold;
+        }
+
+        .chart-container {
+            position: relative;
+            height: clamp(300px, 50vw, 400px);
+            margin-bottom: clamp(20px, 3vw, 40px);
+            background: linear-gradient(135deg, #f5f5f5 0%, #f0f0f0 100%);
+            padding: clamp(12px, 2vw, 20px);
+            border-radius: 10px;
+            border-left: 4px solid #dc143c;
+        }
+
+        .chart-title {
+            color: #0a1628;
+            font-weight: bold;
+            margin-bottom: 12px;
+            font-size: clamp(13px, 3vw, 16px);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal.show {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: clamp(20px, 3vw, 30px);
+            border-radius: 15px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            max-height: 90vh;
+            overflow-y: auto;
+            border-top: 4px solid #dc143c;
+        }
+
+        .modal-header h2 {
+            color: #0a1628;
+            font-size: clamp(16px, 4vw, 20px);
+            border: none;
+            padding: 0;
+            margin: 0;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 480px) {
+            html, body {
+                height: 100vh;
+                height: 100svh;
+            }
+
+            #app {
+                height: 100vh;
+                height: 100svh;
+            }
+
+            .container {
+                padding: 12px;
+            }
+
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .header-info {
+                width: 100%;
+            }
+
+            .notas-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .login-box {
+                padding: 30px 20px;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #dc143c;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #8b0000;
+        }
+
+        .loading-spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #dc143c;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div id="app"></div>
+
+    <script>
+        // ═══════════════════════════════════════════════════════════════
+        // CONFIGURACIÓN INICIAL FIREBASE
+        // ═══════════════════════════════════════════════════════════════
+
+        let firebaseInitialized = false;
+        let db = null;
+
+        const state = {
+            currentUser: null,
+            currentRole: null,
+            isAdmin: false,
+            modulos: [],
+            materias: [],
+            notas: {},
+            charts: {},
+            firebaseConfig: null
+        };
+
+        // BASE DE DATOS DE 29 ESTUDIANTES
+        const estudiantes = [
+            { cedula: '1049610137', nombre: 'BAEZ BARON PEDRO JOSE', fuerza: 'EJC', grado: 'MY' },
+            { cedula: '1012325295', nombre: 'CHAVARRO PORTILLO MARIO ANDRES', fuerza: 'EJC', grado: 'MY' },
+            { cedula: '9435780', nombre: 'CUELLAR DELGADO DIEGO ALEXANDER', fuerza: 'EJC', grado: 'MY' },
+            { cedula: '1015401118', nombre: 'DURAN HENAO CARLOS ANDRES', fuerza: 'EJC', grado: 'MY' },
+            { cedula: '1099205913', nombre: 'MENESES LAGOS EDSON ALEXEI', fuerza: 'EJC', grado: 'MY' },
+            { cedula: '1054090919', nombre: 'MUNEVAR LOPEZ HEIDER DANILO', fuerza: 'EJC', grado: 'MY' },
+            { cedula: '11355466', nombre: 'NEGRO ALBORNOZ HENRY DAGOBERTO', fuerza: 'EJC', grado: 'MY' },
+            { cedula: '7188716', nombre: 'PAREDES GARCIA HECTOR GUILLERMO', fuerza: 'EJC', grado: 'MY' },
+            { cedula: '1055312392', nombre: 'PEREZ GRANADOS CARLOS ALIRIO', fuerza: 'EJC', grado: 'MY' },
+            { cedula: '17358153', nombre: 'QUIROGA QUINTANA LUIS EDUARDO', fuerza: 'EJC', grado: 'MY' },
+            { cedula: '1015406851', nombre: 'REYES GONZALEZ JUAN CARLOS', fuerza: 'EJC', grado: 'MY' },
+            { cedula: '1032380046', nombre: 'ROJAS HURTADO HERLEY', fuerza: 'EJC', grado: 'MY' },
+            { cedula: '80920306', nombre: 'SANCHEZ ROA JORGE ELIECER', fuerza: 'EJC', grado: 'MY' },
+            { cedula: '1032384975', nombre: 'VELANDIA SALAMANCA MANUEL FRANCISCO', fuerza: 'EJC', grado: 'MY' },
+            { cedula: '1032384995', nombre: 'VELASQUEZ ANDRADE HECTOR DAVID', fuerza: 'EJC', grado: 'MY' },
+            { cedula: '1098627109', nombre: 'ARIZA HURTADO JEAN MILLER', fuerza: 'ARC', grado: 'MY' },
+            { cedula: '1032417623', nombre: 'BARRETO REYES CAMILO ENRIQUE', fuerza: 'ARC', grado: 'CC' },
+            { cedula: '1052383509', nombre: 'CALVACHE RAMIREZ MIGUEL', fuerza: 'ARC', grado: 'CC' },
+            { cedula: '92546792', nombre: 'LOPEZ ESQUIVEL ERICK JAVIER', fuerza: 'ARC', grado: 'MY' },
+            { cedula: '1115539768', nombre: 'MORENO CALDERON MARITZA YISEED', fuerza: 'ARC', grado: 'CC' },
+            { cedula: '73008845', nombre: 'NAVAS ESTEVEZ MARIO ENRIQUE', fuerza: 'ARC', grado: 'CC' },
+            { cedula: '84454760', nombre: 'PEREZ GONZALEZ CARLOS ALBERTO', fuerza: 'ARC', grado: 'MY' },
+            { cedula: '80870707', nombre: 'ROMERO MADERA ROBIN JAVIER', fuerza: 'ARC', grado: 'CC' },
+            { cedula: '1031122240', nombre: 'GERENA ROMERO JEFFERSON DANIEL', fuerza: 'FAC', grado: 'MY' },
+            { cedula: '1091655007', nombre: 'JAIME SARMIENTO FABIAN HERNANDO', fuerza: 'FAC', grado: 'MY' },
+            { cedula: '63558981', nombre: 'RINCON CORREA LIGETH VANNESSA', fuerza: 'FAC', grado: 'MY' },
+            { cedula: '1077849391', nombre: 'RODRIGUEZ PINZON ANGELICA MARIA', fuerza: 'FAC', grado: 'MY' },
+            { cedula: '14637137', nombre: 'RUDA CLEVES JOSE LUIS', fuerza: 'FAC', grado: 'MY' },
+            { cedula: '91518018', nombre: 'SIERRA CASTILLO SERGIO ANDRES', fuerza: 'FAC', grado: 'MY' }
+        ];
+
+        const ADMIN_CEDULA = '84454760';
+
+        // ═══════════════════════════════════════════════════════════════
+        // SINCRONIZACIÓN CON FIREBASE
+        // ═══════════════════════════════════════════════════════════════
+
+        const firebaseStorage = {
+            save: function() {
+                if (!firebaseInitialized || !db) {
+                    console.error('Firebase no está inicializado');
+                    return;
+                }
+
+                db.ref('datos').set({
+                    modulos: state.modulos,
+                    materias: state.materias,
+                    notas: state.notas
+                }).catch(error => {
+                    console.error('Error guardando en Firebase:', error);
+                    alert('⚠️ Error guardando datos: ' + error.message);
+                });
+            },
+
+            load: function() {
+                if (!firebaseInitialized || !db) {
+                    console.error('Firebase no está inicializado');
+                    return;
+                }
+
+                db.ref('datos').on('value', (snapshot) => {
+                    const data = snapshot.val();
+                    if (data) {
+                        state.modulos = data.modulos || [];
+                        state.materias = data.materias || [];
+                        state.notas = data.notas || {};
+                        render();
+                    }
+                }, (error) => {
+                    console.error('Error cargando de Firebase:', error);
+                });
+            }
+        };
+
+        // ═══════════════════════════════════════════════════════════════
+        // CONFIGURACIÓN INICIAL DE FIREBASE
+        // ═══════════════════════════════════════════════════════════════
+
+        function renderFirebaseConfig() {
+            return `<div class="firebase-config-container">
+                <div class="firebase-config-box">
+                    <h1>🔧 Configuración Firebase</h1>
+                    <p>Para usar el sistema con base de datos compartida, necesitamos conectar a Firebase.</p>
+                    
+                    <div class="firebase-config-instructions">
+                        <strong>¿Cómo obtener sus credenciales?</strong>
+                        <ol>
+                            <li>Vaya a <strong>https://console.firebase.google.com</strong></li>
+                            <li>Haga click en "Crear Proyecto"</li>
+                            <li>Nombre: <strong>CEM-ESTADO-MAYOR-2026</strong></li>
+                            <li>Acepte términos y espere creación</li>
+                            <li>En el proyecto, click en ⚙️ > "Configuración del proyecto"</li>
+                            <li>Tab "General" → Baje hasta "Tus aplicaciones"</li>
+                            <li>Copie el JSON de configuración completo</li>
+                            <li>Péguelo en el campo de abajo</li>
+                        </ol>
+                    </div>
+
+                    <div class="form-group">
+                        <label>📋 Configuración Firebase (JSON completo):</label>
+                        <textarea id="firebaseConfigInput" placeholder='Pegue aquí el objeto JSON de configuración de Firebase, por ejemplo:
+{
+  "apiKey": "AIzaS...",
+  "authDomain": "...",
+  "databaseURL": "...",
+  ...
+}'></textarea>
+                    </div>
+
+                    <button class="firebase-config-button" onclick="window.appInstance.initializeFirebase()">
+                        ✅ Conectar a Firebase
+                    </button>
+
+                    <div id="firebaseStatus" class="firebase-status" style="display:none;"></div>
+                </div>
+            </div>`;
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        // FUNCIONES PRINCIPALES
+        // ═══════════════════════════════════════════════════════════════
+
+        function render() {
+            const app = document.getElementById('app');
+            
+            if (!firebaseInitialized) {
+                app.innerHTML = renderFirebaseConfig();
+                attachEventListeners();
+                return;
+            }
+
+            if (!state.currentUser) {
+                if (!state.currentRole) {
+                    app.innerHTML = renderWelcome();
+                } else if (state.currentRole === 'estudiante') {
+                    app.innerHTML = renderEstudianteLogin();
+                } else if (state.currentRole === 'admin') {
+                    app.innerHTML = renderAdminLogin();
+                }
+            } else if (state.isAdmin) {
+                app.innerHTML = renderAdminDashboard();
+            } else {
+                app.innerHTML = renderStudentDashboard();
+            }
+            attachEventListeners();
+        }
+
+        function renderWelcome() {
+            return `<div class="welcome-container">
+                <div class="welcome-content">
+                    <div class="welcome-header">
+                        <h1>🎖️ ESCUELA SUPERIOR DE GUERRA</h1>
+                        <p>Maestría en Seguridad y Defensa Nacionales</p>
+                        <p>Curso de Estado Mayor</p>
+                        <div class="firebase-badge">☁️ Datos Sincronizados en Tiempo Real</div>
+                    </div>
+                    <div class="role-selector">
+                        <div class="role-card estudiante" onclick="window.appInstance.seleccionarRol('estudiante')">
+                            <div class="role-icon">👨‍🎓</div>
+                            <div class="role-title">Acceso Estudiante</div>
+                            <div class="role-description">Ingresar notas, ver desempeño académico y estadísticas del curso</div>
+                        </div>
+                        <div class="role-card admin" onclick="window.appInstance.seleccionarRol('admin')">
+                            <div class="role-icon">⚙️</div>
+                            <div class="role-title">Acceso Administrador</div>
+                            <div class="role-description">Gestionar módulos, materias, ponderaciones y datos del curso</div>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        function renderEstudianteLogin() {
+            let html = `<div class="login-container">
+                <div class="login-box">
+                    <div class="login-header">
+                        <h2>📚 Acceso Estudiante</h2>
+                        <p>Ingrese su información para continuar</p>
+                    </div>
+                    <div class="form-group">
+                        <label>Seleccione su nombre</label>
+                        <select id="estudianteSelect">
+                            <option value="">-- Seleccione su nombre --</option>`;
+            
+            estudiantes.forEach(est => {
+                html += '<option value="' + est.cedula + '">' + est.nombre + '</option>';
+            });
+            
+            html += `</select>
+                    </div>
+                    <div class="form-group">
+                        <label>Número de Cédula</label>
+                        <input type="text" id="cedulaInput" placeholder="Ej: 1049610137" autocomplete="off">
+                    </div>
+                    <button class="btn-primary" onclick="window.appInstance.confirmarEstudiante()">Acceder</button>
+                    <button class="btn-secondary" onclick="window.appInstance.volverAlBienvenida()">← Volver</button>
+                </div>
+            </div>`;
+            return html;
+        }
+
+        function renderAdminLogin() {
+            return `<div class="login-container">
+                <div class="login-box">
+                    <div class="login-header">
+                        <h2>🔐 Acceso Administrador</h2>
+                        <p>Ingrese sus credenciales de administrador</p>
+                    </div>
+                    <div class="form-group">
+                        <label>Cédula de Administrador</label>
+                        <input type="text" id="adminCedula" placeholder="Ej: 84454760" autocomplete="off" autofocus>
+                    </div>
+                    <div class="form-group">
+                        <label>Contraseña (Solo para Admin)</label>
+                        <input type="password" id="adminPassword" placeholder="Ingrese contraseña" autocomplete="off">
+                    </div>
+                    <button class="btn-primary" onclick="window.appInstance.confirmarAdmin()">Acceder</button>
+                    <button class="btn-secondary" onclick="window.appInstance.volverAlBienvenida()">← Volver</button>
+                </div>
+            </div>`;
+        }
+
+        function renderAdminDashboard() {
+            return '<div class="container"><div>' + renderHeader() + '<div class="tabs"><button class="tab-btn active" onclick="window.appInstance.switchTab(\'admin-config\')">⚙️ Configuración</button><button class="tab-btn" onclick="window.appInstance.switchTab(\'admin-stats\')">📊 Estadísticas</button></div><div id="admin-config" class="content active">' + renderAdminConfig() + '</div><div id="admin-stats" class="content">' + renderAdminStats() + '</div></div></div>';
+        }
+
+        function renderAdminConfig() {
+            let html = '<h2>Administración del Curso</h2><div class="admin-section"><h3>📌 Crear Nuevo Módulo</h3><div class="form-group"><label>Nombre del Módulo</label><input type="text" id="nuevoModulo" placeholder="Ej: Módulo 1 - Estrategia Operacional"></div><button class="btn-primary" onclick="window.appInstance.crearModulo()">+ Crear Módulo</button></div><div class="admin-section"><h3>📚 Crear Nueva Materia</h3><div class="form-row"><div class="form-group"><label>Módulo</label><select id="moduloSelect"><option value="">-- Seleccione módulo --</option>';
+            
+            state.modulos.forEach(m => {
+                html += '<option value="' + m.id + '">' + m.nombre + '</option>';
+            });
+            
+            html += '</select></div><div class="form-group"><label>Nombre de la Materia</label><input type="text" id="nuevaMateria" placeholder="Ej: Defensa del Litoral"></div></div><div class="form-row"><div class="form-group"><label>Fecha de Inicio</label><input type="date" id="fechaInicio"></div><div class="form-group"><label>Fecha de Término (Opcional)</label><input type="date" id="fechaTermino"></div></div><div class="form-group"><label>Estatus de la Materia</label><select id="estatusMaterias"><option value="En Curso">En Curso</option><option value="Terminada">Terminada</option></select></div><button class="btn-primary" onclick="window.appInstance.crearMateria()">+ Crear Materia</button></div><div style="margin-top: 30px;"><h2>Módulos y Materias Registradas</h2>' + renderModulosYMaterias() + '</div>';
+            
+            return html;
+        }
+
+        function renderModulosYMaterias() {
+            if (state.modulos.length === 0) {
+                return '<p style="color: #999; text-align: center; padding: 40px;">No hay módulos creados. Comience creando un nuevo módulo.</p>';
+            }
+
+            let html = '';
+            state.modulos.forEach(modulo => {
+                const materiasDelModulo = state.materias.filter(m => m.moduloId === modulo.id);
+                html += '<div class="modulo-card"><h3><span>' + modulo.nombre + '</span><button class="btn-sm btn-edit" onclick="window.appInstance.abrirEditorModulo(\'' + modulo.id + '\')">Editar</button><button class="btn-delete" onclick="window.appInstance.eliminarModulo(\'' + modulo.id + '\')">Eliminar</button></h3><ul class="materias-list">';
+                
+                if (materiasDelModulo.length === 0) {
+                    html += '<li style="padding: 10px; color: #999;">Sin materias registradas</li>';
+                } else {
+                    materiasDelModulo.forEach(materia => {
+                        const ponderaciones = materia.ponderaciones || [];
+                        const porcString = ponderaciones.map(p => p.porcentaje + '%').join(', ');
+                        const fechaInicio = materia.fechaInicio ? materia.fechaInicio : 'No asignada';
+                        const fechaTermino = materia.fechaTermino ? materia.fechaTermino : 'No asignada';
+                        const estatus = materia.estatus || 'En Curso';
+                        
+                        html += '<li class="materia-item"><div class="materia-info"><h4>' + materia.nombre + '</h4><p><strong>Estatus:</strong> ' + estatus + '</p><p><strong>Inicio:</strong> ' + fechaInicio + ' | <strong>Término:</strong> ' + fechaTermino + '</p><p>' + ponderaciones.length + ' evaluaciones: ' + porcString + '</p></div><div class="materia-actions"><button class="btn-sm btn-edit" onclick="window.appInstance.abrirEditorMateria(\'' + materia.id + '\')">Editar</button><button class="btn-sm btn-delete" onclick="window.appInstance.eliminarMateria(\'' + materia.id + '\')">Eliminar</button></div></li>';
+                    });
+                }
+                
+                html += '</ul></div>';
+            });
+
+            return html;
+        }
+
+        function renderAdminStats() {
+            const todasLasNotas = Object.values(state.notas).flat().filter(n => typeof n === 'number');
+            const promedio = todasLasNotas.length > 0 ? (todasLasNotas.reduce((a, b) => a + b, 0) / todasLasNotas.length).toFixed(2) : '0.00';
+            const maxNota = todasLasNotas.length > 0 ? Math.max(...todasLasNotas).toFixed(2) : '0.00';
+            const minNota = todasLasNotas.length > 0 ? Math.min(...todasLasNotas).toFixed(2) : '0.00';
+            const estudiantesConNotas = Object.keys(state.notas).length;
+
+            return '<h2>Estadísticas del Curso</h2><div class="stats-grid"><div class="stat-card"><h3>Estudiantes con Notas</h3><div class="value">' + estudiantesConNotas + '/29</div></div><div class="stat-card"><h3>Promedio General</h3><div class="value">' + promedio + '</div></div><div class="stat-card"><h3>Nota Máxima</h3><div class="value">' + maxNota + '</div></div><div class="stat-card"><h3>Nota Mínima</h3><div class="value">' + minNota + '</div></div></div><div class="chart-container"><div class="chart-title">📊 Distribución de Notas del Curso</div><canvas id="charHistograma"></canvas></div>';
+        }
+
+        function renderStudentDashboard() {
+            return '<div class="container"><div>' + renderHeader() + '<div class="tabs"><button class="tab-btn active" onclick="window.appInstance.switchTab(\'student-notas\')">📝 Mis Notas</button><button class="tab-btn" onclick="window.appInstance.switchTab(\'student-stats\')">📊 Mi Desempeño</button><button class="tab-btn" onclick="window.appInstance.switchTab(\'student-general\')">👥 Desempeño General</button></div><div id="student-notas" class="content active">' + renderStudentNotas() + '</div><div id="student-stats" class="content">' + renderStudentStats() + '</div><div id="student-general" class="content">' + renderDesempenoGeneral() + '</div></div></div>';
+        }
+
+        function renderStudentNotas() {
+            if (state.materias.length === 0) {
+                return '<h2>📝 Mis Notas</h2><p style="color: #999; text-align: center; padding: 40px;">El administrador aún no ha registrado materias. Por favor, intente más tarde.</p>';
+            }
+
+            const notasUsuario = state.notas[state.currentUser] || {};
+            let html = '<h2>📝 Mis Notas Académicas</h2>';
+
+            state.modulos.forEach(modulo => {
+                const materiasDelModulo = state.materias.filter(m => m.moduloId === modulo.id);
+                
+                if (materiasDelModulo.length > 0) {
+                    html += '<div class="notas-grid">';
+                    
+                    materiasDelModulo.forEach(materia => {
+                        const ponderaciones = materia.ponderaciones || [];
+                        const notasMateria = notasUsuario[materia.id + '-notas'] || [];
+                        const semaforo = window.appInstance.calcularSemaforo(notasMateria, ponderaciones);
+                        const semaforoClase = semaforo.estado;
+                        const notaFinal = window.appInstance.calcularNotaFinal(materia.id, notasUsuario);
+                        const estatus = materia.estatus || 'En Curso';
+                        const fechaInicio = materia.fechaInicio || 'No asignada';
+                        const fechaTermino = materia.fechaTermino || 'No asignada';
+                        
+                        html += '<div class="nota-card ' + semaforoClase + '" data-materia-id="' + materia.id + '">';
+                        html += '<div class="nota-header">';
+                        html += '<div><h4>' + materia.nombre + '</h4></div>';
+                        html += '<div style="display: flex; align-items: center;"><span class="estatus-badge">' + estatus + '</span><div class="semaforo-indicator semaforo-' + semaforoClase + '"></div></div>';
+                        html += '</div>';
+                        html += '<div class="nota-fechas"><strong>Fechas:</strong> Inicio: ' + fechaInicio + ' | Término: ' + fechaTermino + '</div>';
+                        html += '<div class="nota-body">';
+                        html += '<div class="evaluaciones-container">';
+                        
+                        ponderaciones.forEach((pond, idx) => {
+                            const notaActual = notasMateria[idx] !== undefined ? notasMateria[idx] : '';
+                            html += '<div class="evaluacion-item">';
+                            html += '<div class="evaluacion-label">Eval ' + (idx + 1) + '</div>';
+                            html += '<input type="number" class="evaluacion-input" placeholder="0.0" min="0" max="5" step="0.1" value="' + notaActual + '" onchange="window.appInstance.guardarNota(\'' + materia.id + '\', ' + idx + ', this.value)" oninput="window.appInstance.guardarNota(\'' + materia.id + '\', ' + idx + ', this.value)">';
+                            html += '<div class="evaluacion-porcentaje">(' + pond.porcentaje + '%)</div>';
+                            html += '</div>';
+                        });
+                        
+                        html += '<div class="nota-final-container">';
+                        html += '<div class="nota-final-label">Nota Final</div>';
+                        html += '<div class="nota-final-valor">' + notaFinal.toFixed(2) + '</div>';
+                        html += '</div>';
+                        
+                        html += '</div></div></div>';
+                    });
+                    
+                    html += '</div>';
+                }
+            });
+
+            return html;
+        }
+
+        function renderStudentStats() {
+            const notasUsuario = state.notas[state.currentUser] || {};
+            const notasPorMateria = {};
+
+            state.materias.forEach(materia => {
+                notasPorMateria[materia.nombre] = window.appInstance.calcularNotaFinal(materia.id, notasUsuario);
+            });
+
+            const promedio = Object.values(notasPorMateria).length > 0 ? (Object.values(notasPorMateria).reduce((a, b) => a + b, 0) / Object.values(notasPorMateria).length).toFixed(2) : '0.00';
+            const maxNota = Object.values(notasPorMateria).length > 0 ? Math.max(...Object.values(notasPorMateria)).toFixed(2) : '0.00';
+            const minNota = Object.values(notasPorMateria).length > 0 ? Math.min(...Object.values(notasPorMateria)).toFixed(2) : '0.00';
+
+            return '<h2>📊 Mi Desempeño Académico</h2><div class="stats-grid"><div class="stat-card"><h3>Promedio General</h3><div class="value">' + promedio + '</div></div><div class="stat-card"><h3>Materias Registradas</h3><div class="value">' + state.materias.length + '</div></div><div class="stat-card"><h3>Nota Máxima</h3><div class="value">' + maxNota + '</div></div><div class="stat-card"><h3>Nota Mínima</h3><div class="value">' + minNota + '</div></div></div><div class="chart-container"><div class="chart-title">📈 Mi Desempeño por Materia</div><canvas id="chartMiDesempeño"></canvas></div>';
+        }
+
+        function renderDesempenoGeneral() {
+            const todasLasNotas = Object.values(state.notas).flat().filter(n => typeof n === 'number');
+            const promedio = todasLasNotas.length > 0 ? (todasLasNotas.reduce((a, b) => a + b, 0) / todasLasNotas.length).toFixed(2) : '0.00';
+            const maxNota = todasLasNotas.length > 0 ? Math.max(...todasLasNotas).toFixed(2) : '0.00';
+            const minNota = todasLasNotas.length > 0 ? Math.min(...todasLasNotas).toFixed(2) : '0.00';
+            const estudiantesConNotas = Object.keys(state.notas).length;
+
+            return '<h2>👥 Desempeño General del Curso</h2><p style="color: #666; margin-bottom: 20px;">Estadísticas generales y análisis anónimo del desempeño del curso</p><div class="stats-grid"><div class="stat-card"><h3>Estudiantes con Registro</h3><div class="value">' + estudiantesConNotas + '/29</div></div><div class="stat-card"><h3>Promedio del Curso</h3><div class="value">' + promedio + '</div></div><div class="stat-card"><h3>Nota Máxima Curso</h3><div class="value">' + maxNota + '</div></div><div class="stat-card"><h3>Nota Mínima Curso</h3><div class="value">' + minNota + '</div></div></div><div class="chart-container"><div class="chart-title">📊 Distribución de Notas del Curso</div><canvas id="chartDistribucionCurso"></canvas></div>';
+        }
+
+        function renderHeader() {
+            const estudiante = estudiantes.find(e => e.cedula === state.currentUser);
+            const nombreEstudiante = estudiante ? estudiante.nombre : state.currentUser;
+            let html = '<div class="header"><h1>🎖️ ESCUELA SUPERIOR DE GUERRA</h1><div class="header-info"><p><span class="student-name">' + nombreEstudiante + '</span></p><p><strong>Cédula:</strong> ' + state.currentUser;
+            
+            html += '<br><span class="firebase-indicator">☁️ FIREBASE - Sincronizado</span>';
+            
+            if (state.isAdmin) {
+                html += ' <span class="admin-badge">ADMINISTRADOR</span>';
+            }
+            
+            html += '</p><button class="logout-btn" onclick="window.appInstance.logout()">Cerrar Sesión</button></div></div>';
+            return html;
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        // MÉTODOS DE APLICACIÓN
+        // ═══════════════════════════════════════════════════════════════
+
+        const appMethods = {
+            initializeFirebase: function() {
+                const configInput = document.getElementById('firebaseConfigInput').value.trim();
+                const statusDiv = document.getElementById('firebaseStatus');
+                
+                if (!configInput) {
+                    statusDiv.className = 'firebase-status error';
+                    statusDiv.textContent = '⚠️ Por favor, pegue la configuración de Firebase';
+                    statusDiv.style.display = 'block';
+                    return;
+                }
+
+                // Verificar que Firebase esté disponible
+                const waitForFirebase = (retries = 0) => {
+                    if (typeof firebase === 'undefined' || !firebase.initializeApp) {
+                        if (retries < 5) {
+                            setTimeout(() => waitForFirebase(retries + 1), 500);
+                            return;
+                        } else {
+                            statusDiv.className = 'firebase-status error';
+                            statusDiv.textContent = '❌ Error: Las librerías de Firebase no se cargaron. Recargue la página e intente nuevamente.';
+                            statusDiv.style.display = 'block';
+                            return;
+                        }
+                    }
+
+                    try {
+                        let config;
+                        
+                        // Intentar parsear como JSON válido primero
+                        try {
+                            config = JSON.parse(configInput);
+                        } catch (e) {
+                            // Si falla, intentar convertir formato JavaScript a JSON válido
+                            let fixedJson = configInput
+                                .replace(/([{,]\s*)([a-zA-Z_$][a-zA-Z0-9_$]*)\s*:/g, '$1"$2":');
+                            config = JSON.parse(fixedJson);
+                        }
+                        
+                        if (!config.databaseURL || !config.apiKey || !config.projectId) {
+                            throw new Error('Faltan campos requeridos: apiKey, authDomain, databaseURL, projectId');
+                        }
+
+                        statusDiv.className = 'firebase-status loading';
+                        statusDiv.innerHTML = '<div class="loading-spinner"></div> Conectando a Firebase...';
+                        statusDiv.style.display = 'block';
+
+                        // Inicializar Firebase
+                        try {
+                            // Limpiar apps anteriores si las hay
+                            if (firebase.apps && firebase.apps.length > 0) {
+                                firebase.apps[0].delete();
+                            }
+                        } catch (e) {
+                            // Ignorar si no hay apps para limpiar
+                        }
+
+                        const app = firebase.initializeApp(config);
+                        db = firebase.database();
+                        
+                        state.firebaseConfig = config;
+                        firebaseInitialized = true;
+
+                        // Cargar datos
+                        firebaseStorage.load();
+
+                        setTimeout(() => {
+                            statusDiv.className = 'firebase-status success';
+                            statusDiv.textContent = '✅ Firebase conectado correctamente. Cargando datos...';
+                            
+                            setTimeout(() => {
+                                render();
+                            }, 1000);
+                        }, 1500);
+
+                    } catch (error) {
+                        statusDiv.className = 'firebase-status error';
+                        statusDiv.textContent = '❌ Error: ' + error.message + '. Verifique que pegó el JSON completo y válido.';
+                        statusDiv.style.display = 'block';
+                        console.error('Error inicializando Firebase:', error);
+                    }
+                };
+
+                waitForFirebase();
+            },
+
+            seleccionarRol: function(rol) {
+                state.currentRole = rol;
+                render();
+            },
+
+            volverAlBienvenida: function() {
+                state.currentRole = null;
+                render();
+            },
+
+            confirmarEstudiante: function() {
+                const cedula = document.getElementById('cedulaInput').value.trim();
+                const estudianteSelect = document.getElementById('estudianteSelect').value;
+                
+                if (!cedula || !estudianteSelect) {
+                    alert('Por favor, complete todos los campos');
+                    return;
+                }
+
+                const estudiante = estudiantes.find(e => e.cedula === cedula);
+                
+                if (!estudiante || estudiante.cedula !== estudianteSelect) {
+                    alert('La cédula no coincide con el estudiante seleccionado');
+                    return;
+                }
+
+                state.currentUser = cedula;
+                state.isAdmin = false;
+                render();
+            },
+
+            confirmarAdmin: function() {
+                const cedula = document.getElementById('adminCedula').value.trim();
+                const password = document.getElementById('adminPassword').value;
+
+                if (cedula !== ADMIN_CEDULA) {
+                    alert('Cédula de administrador no válida');
+                    return;
+                }
+
+                if (password === '') {
+                    alert('Por favor, ingrese la contraseña');
+                    return;
+                }
+
+                if (password !== '1234') {
+                    alert('Contraseña incorrecta');
+                    return;
+                }
+
+                state.currentUser = cedula;
+                state.isAdmin = true;
+                render();
+            },
+
+            logout: function() {
+                state.currentUser = null;
+                state.currentRole = null;
+                state.isAdmin = false;
+                render();
+            },
+
+            crearModulo: function() {
+                const nombre = document.getElementById('nuevoModulo').value.trim();
+                if (!nombre) {
+                    alert('Ingrese nombre del módulo');
+                    return;
+                }
+                state.modulos.push({ id: 'mod_' + Date.now(), nombre: nombre });
+                firebaseStorage.save();
+                document.getElementById('nuevoModulo').value = '';
+            },
+
+            crearMateria: function() {
+                const moduloId = document.getElementById('moduloSelect').value;
+                const nombre = document.getElementById('nuevaMateria').value.trim();
+                const fechaInicio = document.getElementById('fechaInicio').value;
+                const fechaTermino = document.getElementById('fechaTermino').value;
+                const estatus = document.getElementById('estatusMaterias').value;
+                
+                if (!moduloId || !nombre || !fechaInicio) {
+                    alert('Por favor, complete los campos obligatorios (Módulo, Nombre, Fecha de Inicio)');
+                    return;
+                }
+
+                state.materias.push({
+                    id: 'mat_' + Date.now(),
+                    moduloId: moduloId,
+                    nombre: nombre,
+                    fechaInicio: fechaInicio,
+                    fechaTermino: fechaTermino,
+                    estatus: estatus,
+                    ponderaciones: [{ porcentaje: 50 }, { porcentaje: 50 }]
+                });
+                firebaseStorage.save();
+                document.getElementById('nuevaMateria').value = '';
+                document.getElementById('fechaInicio').value = '';
+                document.getElementById('fechaTermino').value = '';
+            },
+
+            abrirEditorModulo: function(moduloId) {
+                const modulo = state.modulos.find(m => m.id === moduloId);
+                if (!modulo) return;
+
+                let html = '<div class="form-group"><label>Nombre del Módulo</label><input type="text" id="editNombreModulo" value="' + modulo.nombre + '" placeholder="Nombre del módulo"></div>';
+                
+                const modalDiv = document.createElement('div');
+                modalDiv.className = 'modal show';
+                modalDiv.id = 'miModal';
+                modalDiv.innerHTML = '<div class="modal-content"><div class="modal-header"><h2>Editar Módulo</h2></div><div>' + html + '</div><div style="display: flex; gap: 10px; margin-top: 20px;"><button class="btn-primary" id="btnGuardarModulo" style="flex: 1;">Guardar Cambios</button><button style="flex: 1; background: #ccc; border: none; padding: 10px; border-radius: 8px; cursor: pointer;" onclick="document.getElementById(\'miModal\').remove()">Cancelar</button></div></div>';
+                document.body.appendChild(modalDiv);
+                
+                setTimeout(() => {
+                    document.getElementById('btnGuardarModulo').addEventListener('click', function() {
+                        window.appInstance.guardarEdicionModulo(moduloId);
+                    });
+                }, 50);
+            },
+
+            guardarEdicionModulo: function(moduloId) {
+                const modulo = state.modulos.find(m => m.id === moduloId);
+                const nuevoNombre = document.getElementById('editNombreModulo').value.trim();
+                
+                if (!nuevoNombre) {
+                    alert('Ingrese el nombre del módulo');
+                    return;
+                }
+
+                modulo.nombre = nuevoNombre;
+                firebaseStorage.save();
+                const modal = document.getElementById('miModal');
+                if (modal) modal.remove();
+                alert('✅ Módulo actualizado correctamente');
+                render();
+            },
+
+            abrirEditorMateria: function(materiaId) {
+                const materia = state.materias.find(m => m.id === materiaId);
+                if (!materia) return;
+                
+                const ponderaciones = materia.ponderaciones || [];
+                let html = '<div class="form-row">';
+                html += '<div class="form-group"><label>Fecha de Inicio</label><input type="date" id="editFechaInicio" value="' + (materia.fechaInicio || '') + '"></div>';
+                html += '<div class="form-group"><label>Fecha de Término</label><input type="date" id="editFechaTermino" value="' + (materia.fechaTermino || '') + '"></div>';
+                html += '</div><div class="form-group"><label>Estatus</label><select id="editEstatus"><option value="En Curso" ' + (materia.estatus === 'En Curso' ? 'selected' : '') + '>En Curso</option><option value="Terminada" ' + (materia.estatus === 'Terminada' ? 'selected' : '') + '>Terminada</option></select></div>';
+                html += '<div class="form-group"><label>Número de Evaluaciones</label><input type="number" id="numEval" min="1" max="10" value="' + ponderaciones.length + '"></div><div id="pondContainer">';
+                
+                ponderaciones.forEach((p, idx) => {
+                    html += '<div class="form-group"><label>Eval ' + (idx + 1) + ' (%)</label><input type="number" class="pond-input" min="0" max="100" step="0.1" value="' + (p.porcentaje || 0) + '"></div>';
+                });
+                
+                html += '</div><div id="totalPond" class="form-group" style="padding: 10px; background: #f0f0f0; border-radius: 6px; font-weight: bold; color: #0a1628; margin-top: 12px;">Total: 0%</div>';
+                
+                const modalDiv = document.createElement('div');
+                modalDiv.className = 'modal show';
+                modalDiv.id = 'miModal';
+                modalDiv.innerHTML = '<div class="modal-content"><div class="modal-header"><h2>Editar Materia: ' + materia.nombre + '</h2></div><div>' + html + '</div><div style="display: flex; gap: 10px; margin-top: 20px;"><button class="btn-primary" id="btnGuardarMateria" style="flex: 1;">Guardar Cambios</button><button style="flex: 1; background: #ccc; border: none; padding: 10px; border-radius: 8px; cursor: pointer;" onclick="document.getElementById(\'miModal\').remove()">Cancelar</button></div></div>';
+                document.body.appendChild(modalDiv);
+                
+                setTimeout(() => {
+                    document.getElementById('numEval').addEventListener('change', window.appInstance.actualizarEvaluaciones);
+                    document.querySelectorAll('.pond-input').forEach(input => {
+                        input.addEventListener('change', window.appInstance.actualizarTotal);
+                    });
+                    window.appInstance.actualizarTotal();
+                    
+                    document.getElementById('btnGuardarMateria').addEventListener('click', function() {
+                        window.appInstance.guardarEdicionMateria(materiaId);
+                    });
+                }, 50);
+            },
+
+            guardarEdicionMateria: function(materiaId) {
+                const materia = state.materias.find(m => m.id === materiaId);
+                
+                const fechaInicio = document.getElementById('editFechaInicio').value;
+                const fechaTermino = document.getElementById('editFechaTermino').value;
+                const estatus = document.getElementById('editEstatus').value;
+                
+                if (!fechaInicio) {
+                    alert('La fecha de inicio es obligatoria');
+                    return;
+                }
+
+                const nuevasPond = [];
+                document.querySelectorAll('.pond-input').forEach(input => {
+                    nuevasPond.push({ porcentaje: parseFloat(input.value) || 0 });
+                });
+                
+                const total = nuevasPond.reduce((a, b) => a + b.porcentaje, 0);
+                const tieneValores = nuevasPond.some(p => p.porcentaje > 0);
+                
+                if (tieneValores && Math.abs(total - 100) > 0.01) {
+                    alert('⚠️ VALIDACIÓN DE PONDERACIONES\n\nLa suma de ponderaciones debe ser exactamente 100%\n\nActual: ' + total.toFixed(1) + '%\n\nPor favor:\n✓ Revise los valores ingresados\n✓ Asegúrese de que sumen 100%\n✓ Intente guardar nuevamente');
+                    return;
+                }
+
+                if (total === 0) {
+                    const confirmacion = confirm('⚠️ Está creando evaluaciones con ponderaciones en 0%\n\n¿Desea guardar de todas formas?\n\nPodrá editarlas después para asignar los porcentajes correctos.');
+                    if (!confirmacion) {
+                        return;
+                    }
+                }
+
+                materia.fechaInicio = fechaInicio;
+                materia.fechaTermino = fechaTermino;
+                materia.estatus = estatus;
+                materia.ponderaciones = nuevasPond;
+                
+                firebaseStorage.save();
+                const modal = document.getElementById('miModal');
+                if (modal) modal.remove();
+                alert('✅ Materia actualizada correctamente');
+                render();
+            },
+
+            actualizarEvaluaciones: function() {
+                const num = parseInt(document.getElementById('numEval').value);
+                const container = document.getElementById('pondContainer');
+                let html = '';
+                for (let i = 0; i < num; i++) {
+                    html += '<div class="form-group"><label>Eval ' + (i + 1) + ' (%)</label><input type="number" class="pond-input" min="0" max="100" step="0.1" value="0"></div>';
+                }
+                container.innerHTML = html;
+                document.querySelectorAll('.pond-input').forEach(input => {
+                    input.addEventListener('change', window.appInstance.actualizarTotal);
+                });
+                window.appInstance.actualizarTotal();
+            },
+
+            actualizarTotal: function() {
+                let total = 0;
+                document.querySelectorAll('.pond-input').forEach(input => {
+                    total += parseFloat(input.value) || 0;
+                });
+                const totalDiv = document.getElementById('totalPond');
+                if (totalDiv) {
+                    totalDiv.textContent = 'Total: ' + total.toFixed(1) + '%';
+                    
+                    if (total === 0) {
+                        totalDiv.style.borderLeft = '4px solid #999';
+                        totalDiv.style.background = '#f5f5f5';
+                        totalDiv.style.color = '#999';
+                    }
+                    else if (Math.abs(total - 100) < 0.01) {
+                        totalDiv.style.borderLeft = '4px solid #28a745';
+                        totalDiv.style.background = '#d4edda';
+                        totalDiv.style.color = '#155724';
+                    }
+                    else {
+                        totalDiv.style.borderLeft = '4px solid #dc143c';
+                        totalDiv.style.background = '#f8d7da';
+                        totalDiv.style.color = '#721c24';
+                    }
+                }
+            },
+
+            eliminarModulo: function(moduloId) {
+                if (confirm('¿Está seguro de que desea eliminar este módulo y todas sus materias?')) {
+                    state.modulos = state.modulos.filter(m => m.id !== moduloId);
+                    state.materias = state.materias.filter(m => m.moduloId !== moduloId);
+                    firebaseStorage.save();
+                    render();
+                }
+            },
+
+            eliminarMateria: function(materiaId) {
+                if (confirm('¿Está seguro de que desea eliminar esta materia?')) {
+                    state.materias = state.materias.filter(m => m.id !== materiaId);
+                    firebaseStorage.save();
+                    render();
+                }
+            },
+
+            guardarNota: function(materiaId, indiceEval, valor) {
+                if (!state.notas[state.currentUser]) {
+                    state.notas[state.currentUser] = {};
+                }
+                if (!state.notas[state.currentUser][materiaId + '-notas']) {
+                    state.notas[state.currentUser][materiaId + '-notas'] = [];
+                }
+                
+                const notaIngresada = parseFloat(valor) || 0;
+                
+                if (notaIngresada < 0 || notaIngresada > 5) {
+                    alert('⚠️ La nota debe estar entre 0.0 y 5.0');
+                    return;
+                }
+                
+                state.notas[state.currentUser][materiaId + '-notas'][indiceEval] = notaIngresada;
+                firebaseStorage.save();
+                
+                window.appInstance.actualizarNotaFinalMateria(materiaId);
+            },
+            
+            actualizarNotaFinalMateria: function(materiaId) {
+                const notasUsuario = state.notas[state.currentUser] || {};
+                const notaFinal = window.appInstance.calcularNotaFinal(materiaId, notasUsuario);
+                
+                const elementoNotaFinal = document.querySelector('[data-materia-id="' + materiaId + '"] .nota-final-valor');
+                if (elementoNotaFinal) {
+                    elementoNotaFinal.textContent = notaFinal.toFixed(2);
+                }
+                
+                const materia = state.materias.find(m => m.id === materiaId);
+                if (materia) {
+                    const notasMateria = notasUsuario[materiaId + '-notas'] || [];
+                    const semaforo = window.appInstance.calcularSemaforo(notasMateria, materia.ponderaciones);
+                    
+                    const notaCard = document.querySelector('[data-materia-id="' + materiaId + '"]');
+                    if (notaCard) {
+                        notaCard.classList.remove('rojo', 'amarillo', 'verde');
+                        notaCard.classList.add(semaforo.estado);
+                    }
+                }
+            },
+
+            calcularSemaforo: function(notasMateria, ponderaciones) {
+                if (!ponderaciones || ponderaciones.length === 0) {
+                    return { estado: 'rojo', descripcion: 'Sin evaluaciones' };
+                }
+
+                let notasIngresadas = 0;
+                for (let i = 0; i < ponderaciones.length; i++) {
+                    if (notasMateria[i] !== undefined && notasMateria[i] !== '' && notasMateria[i] !== null) {
+                        notasIngresadas++;
+                    }
+                }
+
+                if (notasIngresadas === ponderaciones.length) {
+                    return { estado: 'verde', descripcion: '100% notas recolectadas' };
+                } else if (notasIngresadas > 0) {
+                    return { estado: 'amarillo', descripcion: 'Notas parciales' };
+                } else {
+                    return { estado: 'rojo', descripcion: 'Sin notas' };
+                }
+            },
+
+            calcularNotaFinal: function(materiaId, notasUsuario) {
+                const materia = state.materias.find(m => m.id === materiaId);
+                if (!materia) return 0;
+                const notas = notasUsuario[materiaId + '-notas'] || [];
+                const ponderaciones = materia.ponderaciones || [];
+                let notaFinal = 0;
+                ponderaciones.forEach((pond, idx) => {
+                    const nota = notas[idx] || 0;
+                    notaFinal += (nota * pond.porcentaje) / 100;
+                });
+                return notaFinal;
+            },
+
+            switchTab: function(tabId) {
+                document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                const contentDiv = document.getElementById(tabId);
+                if (contentDiv) {
+                    contentDiv.classList.add('active');
+                }
+                if(event && event.target) event.target.classList.add('active');
+                setTimeout(() => { this.generarGraficos(); }, 100);
+            },
+
+            generarGraficos: function() {
+                if (state.isAdmin) {
+                    this.generarHistograma();
+                } else {
+                    this.generarMiDesempeño();
+                    this.generarDistribucionCurso();
+                }
+            },
+
+            generarHistograma: function() {
+                const canvas = document.getElementById('charHistograma');
+                if (!canvas) return;
+                const todasLasNotas = Object.values(state.notas).flat().filter(n => typeof n === 'number');
+                const counts = [
+                    todasLasNotas.filter(n => n >= 0 && n < 1).length,
+                    todasLasNotas.filter(n => n >= 1 && n < 2).length,
+                    todasLasNotas.filter(n => n >= 2 && n < 3).length,
+                    todasLasNotas.filter(n => n >= 3 && n < 4).length,
+                    todasLasNotas.filter(n => n >= 4 && n <= 5).length
+                ];
+                if (state.charts.histograma) state.charts.histograma.destroy();
+                state.charts.histograma = new Chart(canvas, {
+                    type: 'bar',
+                    data: {
+                        labels: ['0-1', '1-2', '2-3', '3-4', '4-5'],
+                        datasets: [{
+                            label: 'Cantidad de Notas',
+                            data: counts,
+                            backgroundColor: ['#dc143c', '#ff6b6b', '#ffa94d', '#ffd93d', '#4a7ba7']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: { y: { beginAtZero: true } }
+                    }
+                });
+            },
+
+            generarMiDesempeño: function() {
+                const canvas = document.getElementById('chartMiDesempeño');
+                if (!canvas) return;
+                const notasUsuario = state.notas[state.currentUser] || {};
+                const labels = state.materias.map(m => m.nombre);
+                const data = state.materias.map(m => this.calcularNotaFinal(m.id, notasUsuario).toFixed(2));
+                if (state.charts.miDesempeño) state.charts.miDesempeño.destroy();
+                state.charts.miDesempeño = new Chart(canvas, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Mis Notas',
+                            data: data,
+                            backgroundColor: '#dc143c'
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: { x: { beginAtZero: true, max: 5 } }
+                    }
+                });
+            },
+
+            generarDistribucionCurso: function() {
+                const canvas = document.getElementById('chartDistribucionCurso');
+                if (!canvas) return;
+                const todasLasNotas = Object.values(state.notas).flat().filter(n => typeof n === 'number');
+                const counts = [
+                    todasLasNotas.filter(n => n >= 0 && n < 1).length,
+                    todasLasNotas.filter(n => n >= 1 && n < 2).length,
+                    todasLasNotas.filter(n => n >= 2 && n < 3).length,
+                    todasLasNotas.filter(n => n >= 3 && n < 4).length,
+                    todasLasNotas.filter(n => n >= 4 && n <= 5).length
+                ];
+                if (state.charts.distribucionCurso) state.charts.distribucionCurso.destroy();
+                state.charts.distribucionCurso = new Chart(canvas, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['0-1', '1-2', '2-3', '3-4', '4-5'],
+                        datasets: [{
+                            data: counts,
+                            backgroundColor: ['#dc143c', '#ff6b6b', '#ffa94d', '#ffd93d', '#4a7ba7']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false
+                    }
+                });
+            }
+        };
+
+        window.appInstance = appMethods;
+
+        function attachEventListeners() {
+            const cedulaInput = document.getElementById('cedulaInput');
+            if (cedulaInput) {
+                cedulaInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') window.appInstance.confirmarEstudiante();
+                });
+            }
+            const adminPassword = document.getElementById('adminPassword');
+            if (adminPassword) {
+                adminPassword.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') window.appInstance.confirmarAdmin();
+                });
+            }
+        }
+
+        render();
+    </script>
+</body>
+</html>
